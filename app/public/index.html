@@ -165,49 +165,92 @@
       </div>
     </section>
 
-    <!-- advanced tab (js/advanced.js) -->
-    <!-- TODO: change these titles/descriptions once we know what each one does -->
+    <!-- advanced tab (js/advanced.js)
+         one panel per Stage 4 feature. each panel says what the SQL does (matches
+         doc/advanced_programs.sql) and has numbered steps to follow in the demo -->
     <section id="tab-advanced" class="tab" hidden>
       <h2>Advanced database features</h2>
+      <p class="hint">
+        Each box below runs one of our advanced programs. Sign in first (Account tab);
+        the transaction, trigger and constraint demos use your watchlist.
+      </p>
 
-      <div class="panel">
-        <h3>Orbital statistics <span class="tag">stored procedure</span></h3>
-        <p class="hint">Leave a box empty to include everything.</p>
+      <!-- 1. stored procedure -->
+      <div class="panel" id="panel-procedure">
+        <h3>1. Organization debris report <span class="tag">stored procedure</span></h3>
+        <ul class="explain">
+          <li><b>Query A:</b> the organization's objects counted by type (payload, rocket body, debris) and status (join + GROUP BY).</li>
+          <li><b>Query B:</b> its share of debris compared with the average across all organizations (subquery with aggregation).</li>
+          <li><b>Control flow:</b> IF/ELSE gives it a label like "Heavy debris producer", "Average" or "Clean operator".</li>
+        </ul>
+        <ol class="demo-steps">
+          <li>Type an organization code, or click an <b>Owner</b> code on the Search tab.</li>
+          <li>Click <b>Run report</b>.</li>
+        </ol>
         <form id="stats-form" class="row-form" autocomplete="off">
-          <input id="stats-org" placeholder="Organization / country code (e.g. US)" />
-          <input id="stats-start" type="number" placeholder="From year" min="1900" max="2100" />
-          <input id="stats-end" type="number" placeholder="To year" min="1900" max="2100" />
-          <button type="submit">Run procedure</button>
+          <input id="stats-org" placeholder="Organization code (the Owner column on the Search tab)" />
+          <button type="submit">Run report</button>
         </form>
         <p id="stats-message" class="message"></p>
         <div id="stats-results"></div>
       </div>
 
-      <div class="panel">
-        <h3>Watchlist transaction <span class="tag">transaction</span></h3>
-        <p class="hint">Runs as one transaction for the signed-in user.</p>
-        <button id="transaction-button" type="button">Run transaction</button>
+      <!-- 2. transaction -->
+      <div class="panel" id="panel-transaction">
+        <h3>2. Watch all debris from a launch <span class="tag">transaction</span></h3>
+        <ul class="explain">
+          <li><b>Query A:</b> adds every debris object from that launch that you aren't already watching (INSERT driven by a subquery, with NOT EXISTS).</li>
+          <li><b>Query B:</b> your updated watchlist grouped by owner and status, with counts (join + GROUP BY).</li>
+          <li><b>Isolation level:</b> REPEATABLE READ, so the summary sees the same snapshot as the insert.</li>
+        </ul>
+        <ol class="demo-steps">
+          <li>Type a launch tag and click the button: it adds the debris and shows the summary.</li>
+          <li>Click it again: 0 objects get added, because NOT EXISTS skips what you already watch.</li>
+          <li>If any step fails, everything is rolled back and nothing is added.</li>
+        </ol>
+        <form id="transaction-form" class="row-form" autocomplete="off">
+          <input id="transaction-launch" placeholder="Launch tag (e.g. 1999-025)" />
+          <button type="submit">Watch all debris from this launch</button>
+        </form>
         <p id="transaction-message" class="message"></p>
         <div id="transaction-results"></div>
       </div>
 
-      <div class="panel">
-        <h3>Watchlist trigger <span class="tag">trigger</span></h3>
-        <p class="hint">
-          Runs automatically when you add, edit, or remove watchlist items.
-          Make a change in My Watchlist, then come back and click below.
-        </p>
-        <button id="trigger-button" type="button">Show what the trigger did</button>
+      <!-- 3. trigger -->
+      <div class="panel" id="panel-trigger">
+        <h3>3. Decay trigger <span class="tag">trigger</span></h3>
+        <ul class="explain">
+          <li><b>Event:</b> before an update on SpaceObject.</li>
+          <li><b>Condition:</b> IF the decay date went from empty to filled in.</li>
+          <li><b>Actions:</b> set the status to "Decayed", and delete that object's rows from Watchlist.</li>
+        </ul>
+        <ol class="demo-steps">
+          <li>Pick an object from your watchlist (it has to still be in orbit, with no decay date).</li>
+          <li>Click <b>Set decay date</b>. The page only runs the UPDATE; the trigger does the rest.</li>
+          <li>Compare Before and After below, then open My Watchlist: the object is gone.</li>
+        </ol>
+        <form id="trigger-form" class="row-form" autocomplete="off">
+          <input id="trigger-jcat" list="trigger-jcat-options" placeholder="JCAT (pick from your watchlist)" />
+          <datalist id="trigger-jcat-options"></datalist>
+          <input id="trigger-date" type="date" />
+          <button type="submit">Set decay date</button>
+        </form>
         <p id="trigger-message" class="message"></p>
         <div id="trigger-results"></div>
       </div>
 
-      <div class="panel">
-        <h3>Constraints <span class="tag">constraints</span></h3>
+      <!-- 4. constraints -->
+      <div class="panel" id="panel-constraints">
+        <h3>4. Constraints <span class="tag">constraints</span></h3>
         <p class="hint">
-          If the database rejects something (duplicate item, unknown object, a CHECK rule...),
-          the error from MySQL shows up in red.
+          Each button sends something the database should refuse. The server doesn't
+          check these itself, so any rejection comes straight from MySQL.
         </p>
+        <div class="constraint-tests">
+          <button type="button" class="secondary" data-constraint="duplicate">Add a watchlist object twice</button>
+          <button type="button" class="secondary" data-constraint="unknown-object">Watch an object that doesn't exist</button>
+        </div>
+        <p id="constraint-message" class="message"></p>
       </div>
     </section>
 
@@ -251,6 +294,7 @@
 
   <!-- common.js has to load first -->
   <script src="js/common.js"></script>
+  <script src="js/codes.js"></script>
   <script src="js/search.js"></script>
   <script src="js/watchlist.js"></script>
   <script src="js/globe.js"></script>

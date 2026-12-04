@@ -720,8 +720,8 @@
     const fields = [
       ['Name', o.row.Name],
       ['JCAT', o.jcat],
-      ['Type', `${TYPES[o.typeIndex].label} (${o.row.Type ?? '—'})`],
-      ['Status', o.row.Status],
+      ['Type', `${describeType(o.row.Type)} (${String(o.row.Type ?? '—').trim()})`],
+      ['Status', `${describeStatus(o.row.Status)} (${String(o.row.Status ?? '—').trim()})`],
       ['Owner', o.row.Owner],
       ['Launched', o.launchYear],
       ['Came down', o.decayYear ?? 'still up'],

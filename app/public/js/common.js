@@ -2,6 +2,7 @@
 
 // fetch wrapper. api(url) does a GET, api(url, 'POST', body) sends json.
 // throws an Error with the server's message if the request fails.
+// err.status is the http status (400 = the input was rejected, e.g. by a MySQL constraint)
 async function api(url, method = 'GET', body) {
   const options = { method };
   if (body !== undefined) {
@@ -10,7 +11,11 @@ async function api(url, method = 'GET', body) {
   }
   const res = await fetch(url, options);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) {
+    const err = new Error(data.error || `Request failed (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
   return data;
 }
 
@@ -51,20 +56,30 @@ function buildTable(rows) {
   const tbody = table.createTBody();
   for (const row of rows) {
     const tr = document.createElement('tr');
-    for (const col of columns) tr.append(cell(row[col]));
+    for (const col of columns) tr.append(smartCell(col, row[col]));
     tbody.append(tr);
   }
   wrap.append(table);
   return wrap;
 }
 
+// like cell(), but columns named Type or Status get translated into readable
+// text (codes.js), with the original code in a hover tooltip
+function smartCell(column, value) {
+  const name = column.toLowerCase();
+  if (name === 'type') return codeCell(describeType(value), value);
+  if (name === 'status') return codeCell(describeStatus(value), value);
+  return cell(value);
+}
+
 // draws a table for each result set (procedure / transaction can return several)
-function renderResultSets(container, resultSets) {
+// captions (optional) = a heading for each result set, e.g. ['Query A: ...', 'Query B: ...']
+function renderResultSets(container, resultSets, captions = []) {
   container.replaceChildren();
   resultSets.forEach((rows, i) => {
-    if (resultSets.length > 1) {
+    if (resultSets.length > 1 || captions[i]) {
       const heading = document.createElement('h4');
-      heading.textContent = `Result ${i + 1} (${rows.length} rows)`;
+      heading.textContent = `${captions[i] ?? `Result ${i + 1}`} (${rows.length} rows)`;
       container.append(heading);
     }
     container.append(buildTable(rows));

@@ -20,7 +20,7 @@ async function search(keyword) {
     }
     for (const row of rows) {
       const tr = document.createElement('tr');
-      tr.append(cell(row.JCAT), cell(row.Name), cell(row.Type), cell(row.Status), cell(row.Owner));
+      tr.append(cell(row.JCAT), cell(row.Name), codeCell(describeType(row.Type), row.Type), codeCell(describeStatus(row.Status), row.Status), ownerCell(row.Owner));
 
       const td = document.createElement('td');
       const addBtn = document.createElement('button');
@@ -37,6 +37,21 @@ async function search(keyword) {
   } catch (err) {
     showMessage(searchMessage, err.message, 'error');
   }
+}
+
+// Owner code as a link: clicking it opens that organization's debris report
+// (the stored procedure on the Advanced tab, see openOrgReport in advanced.js)
+function ownerCell(owner) {
+  if (owner === null || owner === undefined || String(owner).trim() === '') return cell(owner);
+  const td = document.createElement('td');
+  const link = document.createElement('button');
+  link.type = 'button';
+  link.className = 'link';
+  link.textContent = owner;
+  link.title = `Debris report for ${owner}`;
+  link.addEventListener('click', () => openOrgReport(String(owner).trim()));
+  td.append(link);
+  return td;
 }
 
 async function addToWatchlist(row, btn) {
