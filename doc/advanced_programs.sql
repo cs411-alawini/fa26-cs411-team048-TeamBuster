@@ -25,7 +25,7 @@ BEFORE UPDATE ON SpaceObject
 FOR EACH ROW
 BEGIN
     IF OLD.DDate IS NULL AND NEW.DDate IS NOT NULL THEN
-        SET NEW.Status = 'Decayed';
+        SET NEW.Status = 'DECAYED';
         DELETE FROM Watchlist
         WHERE JCAT = NEW.JCAT;
     END IF;
