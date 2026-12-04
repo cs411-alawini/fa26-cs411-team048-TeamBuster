@@ -20,7 +20,6 @@
 -- Action 1: set the new status to "Decayed."
 -- Action 2: delete that object's rows from Watchlist.
 
--- TODO(team)
 CREATE TRIGGER DecayTrigger
 BEFORE UPDATE ON SpaceObject
 FOR EACH ROW
@@ -44,6 +43,39 @@ END;
 -- Control: IF/ELSE labels the org, for example "Heavy debris producer," "Average," or "Clean operator."
 
 -- TODO(team)
+DELIMITER //
+
+CREATE PROCEDURE ourproc
+    IN orgcode VARCHAR(8)
+as
+BEGIN
+    DECLARE dcount INT;
+    DECLARE davg REAL;
+    DECLARE d VARCHAR(100);
+
+    SELECT COUNT(s.Type) INTO dcount
+    FROM Organization o JOIN SpaceObject s ON s.Owner = o.Code
+    WHERE o.Code = orgcode
+    GROUP BY s.Type
+    HAVING s.Type LIKE "D%";
+
+    SELECT AVG(s.Type) INTO dvg
+    FROM Organization o JOIN SpaceObject s ON s.Owner = o.Code
+    WHERE s.Type LIKE "D%"
+    GROUP BY o.Code;
+
+    IF (dcount / davg) > 1.10 THEN
+        SET d = "Heavy debris producer";
+    ELSEIF (dcount / davg) < 0.90 THEN
+        SET d = "Clean operator";
+    ELSE
+        SET d = "Average debris producer";
+    END IF;
+
+    SELECT d;
+END//
+
+DELIMITER ;
 
 
 -- Transaction

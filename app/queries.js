@@ -102,7 +102,7 @@ module.exports = {
   //          top, e.g. "Heavy debris producer". columns named Type or Status get
   //          translated to readable text like on the Search tab.
   callStatsProcedure: `
-    
+    CALL ourproc(:orgCode);
   `,
 
   // transaction - "Watch all debris from an organization" panel (POST /api/transaction)
