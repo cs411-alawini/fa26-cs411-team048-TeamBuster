@@ -120,13 +120,21 @@ module.exports = {
   // isolation level included). if anything fails the server rolls it back.
   // also copy the final version into doc/advanced_programs.sql
   runTransaction: `
-    SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+    SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
     START TRANSACTION;
 
-    SELECT
-      :userId AS user_id,
-      'Transaction test successful' AS status;
+    INSERT INTO Watchlist
+    SELECT :userId as UserID, s.JCAT, NOW(), NULL
+    FROM SpaceObject s JOIN Launch l ON s.LaunchTag = l.LaunchTag
+    WHERE l.LaunchTag = :launchtag AND s.JCAT NOT IN (
+      SELECT JCAT
+      FROM Watchlist
+      WHERE UserID = :userId);
+
+    SELECT w.JCAT, s.Owner
+    FROM Watchlist as w JOIN SpaceObject as s ON w.JCAT = s.JCAT JOIN Organization as o ON s.Owner = o.Code
+    WHERE userID = :userId;
 
     COMMIT;
   `,
