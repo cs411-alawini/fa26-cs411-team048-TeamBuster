@@ -21,6 +21,16 @@
 -- Action 2: delete that object's rows from Watchlist.
 
 -- TODO(team)
+-- CREATE TRIGGER DecayTrigger
+-- BEFORE UPDATE ON SpaceObject
+-- FOR EACH ROW
+-- BEGIN
+--     IF OLD.DDate IS NULL AND NEW.DDate IS NOT NULL THEN
+--         SET NEW.Status = 'Decayed';
+--         DELETE FROM Watchlist
+--         WHERE JCAT = NEW.JCAT;
+--     END IF;
+-- END;
 
 
 -- Stored procedure
