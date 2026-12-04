@@ -32,7 +32,7 @@ async function loadWatchlist() {
 
 function makeRow(row) {
   const tr = document.createElement('tr');
-  tr.append(cell(row.JCAT), cell(row.Name), cell(row.Type), cell(row.Status), cell(row.AddedAt));
+  tr.append(cell(row.JCAT), cell(row.Name), codeCell(describeType(row.Type), row.Type), codeCell(describeStatus(row.Status), row.Status), cell(row.AddedAt));
 
   // note is an editable text box
   const noteTd = document.createElement('td');

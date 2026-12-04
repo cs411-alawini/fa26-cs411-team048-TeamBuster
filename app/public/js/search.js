@@ -20,7 +20,7 @@ async function search(keyword) {
     }
     for (const row of rows) {
       const tr = document.createElement('tr');
-      tr.append(cell(row.JCAT), cell(row.Name), cell(row.Type), cell(row.Status), cell(row.Owner));
+      tr.append(cell(row.JCAT), cell(row.Name), codeCell(describeType(row.Type), row.Type), codeCell(describeStatus(row.Status), row.Status), cell(row.Owner));
 
       const td = document.createElement('td');
       const addBtn = document.createElement('button');
