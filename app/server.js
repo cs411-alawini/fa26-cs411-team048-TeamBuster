@@ -229,12 +229,12 @@ app.get('/api/stats', route(async (req, res) => {
 }));
 
 // transaction - runTransaction
-// "Watch all debris from a launch": adds the launch's debris to this user's watchlist
+// "Watch all debris from an organization": adds that organization's debris to this user's watchlist
 // sends back { resultSets, rowsAdded }
 app.post('/api/transaction', route(async (req, res) => {
   const userId = requireUserId(req.body.userId);
-  const launchTag = requireText(req.body.launchTag, 'Launch tag', 50);
-  const { resultSets, affectedRows } = await runMultiDetailed('runTransaction', { userId, launchTag });
+  const orgCode = requireText(req.body.orgCode, 'Organization code', 50);
+  const { resultSets, affectedRows } = await runMultiDetailed('runTransaction', { userId, orgCode });
   res.json({ resultSets, rowsAdded: affectedRows });
 }));
 

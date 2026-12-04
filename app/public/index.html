@@ -197,20 +197,20 @@
 
       <!-- 2. transaction -->
       <div class="panel" id="panel-transaction">
-        <h3>2. Watch all debris from a launch <span class="tag">transaction</span></h3>
+        <h3>2. Watch all debris from an organization <span class="tag">transaction</span></h3>
         <ul class="explain">
-          <li><b>Query A:</b> adds every debris object from that launch that you aren't already watching (INSERT driven by a subquery, with NOT EXISTS).</li>
+          <li><b>Query A:</b> adds every debris object owned by that organization that you aren't already watching (INSERT driven by a subquery, with NOT EXISTS).</li>
           <li><b>Query B:</b> your updated watchlist grouped by owner and status, with counts (join + GROUP BY).</li>
           <li><b>Isolation level:</b> REPEATABLE READ, so the summary sees the same snapshot as the insert.</li>
         </ul>
         <ol class="demo-steps">
-          <li>Type a launch tag and click the button: it adds the debris and shows the summary.</li>
+          <li>Type an organization code and click the button: it adds the debris and shows the summary.</li>
           <li>Click it again: 0 objects get added, because NOT EXISTS skips what you already watch.</li>
           <li>If any step fails, everything is rolled back and nothing is added.</li>
         </ol>
         <form id="transaction-form" class="row-form" autocomplete="off">
-          <input id="transaction-launch" placeholder="Launch tag (e.g. 1999-025)" />
-          <button type="submit">Watch all debris from this launch</button>
+          <input id="transaction-org" placeholder="Organization code (e.g. NASA)" />
+          <button type="submit">Watch all debris from this organization</button>
         </form>
         <p id="transaction-message" class="message"></p>
         <div id="transaction-results"></div>

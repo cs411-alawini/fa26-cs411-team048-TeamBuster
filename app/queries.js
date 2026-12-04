@@ -109,9 +109,11 @@ module.exports = {
       'Procedure not implemented yet' AS status;
   `,
 
-  // transaction - "Watch all debris from a launch" panel (POST /api/transaction)
+  // transaction - "Watch all debris from an organization" panel (POST /api/transaction)
   // params:  :userId     - the signed-in user
-  //          :launchTag  - the launch typed into the box
+  //          :orgCode    - the organization code typed into the box (e.g. NASA)
+  // TODO(team): the server now sends :orgCode instead of :launchTag, so the SQL
+  //             below needs to be updated to use it
   // returns: any columns, one table per SELECT. the 1st one is captioned
   //          "Query B: your watchlist by owner and status".
   //          the page also says "added N objects" using the number of rows the
