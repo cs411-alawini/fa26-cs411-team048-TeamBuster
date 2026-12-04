@@ -109,11 +109,6 @@ module.exports = {
       'Procedure not implemented yet' AS status;
   `,
 
-<<<<<<< HEAD
-  // transaction - "Run transaction" button
-  // params:  :userId, :launchtag
-  // returns: any columns, one table per SELECT
-=======
   // transaction - "Watch all debris from a launch" panel (POST /api/transaction)
   // params:  :userId     - the signed-in user
   //          :launchTag  - the launch typed into the box
@@ -121,7 +116,6 @@ module.exports = {
   //          "Query B: your watchlist by owner and status".
   //          the page also says "added N objects" using the number of rows the
   //          INSERT changed (the server counts that, nothing extra to return)
->>>>>>> a239810e72e84d90e1a3d1225bb562276c13bce2
   // this one can have multiple statements separated by ; (the whole transaction,
   // isolation level included). if anything fails the server rolls it back.
   // also copy the final version into doc/advanced_programs.sql
