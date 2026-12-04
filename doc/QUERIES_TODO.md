@@ -19,8 +19,8 @@ shows up in red on the page and in the terminal.
 | # | Slot | Used for | Params | Should return | Who |
 |---|---|---|---|---|---|
 | 1 | `searchObjects` | search (done) | `:keyword` | `JCAT, Name, Type, Status, Owner` | done |
-| 2 | `findUser` | sign in | `:username, :password` | `UserID, Username` (0 rows if wrong login) | |
-| 3 | `createUser` | create account | `:username, :email, :password` | nothing | |
+| 2 | `findUser` | sign in (done) | `:username, :password` | `UserID, Username` (0 rows if wrong login) | Josh |
+| 3 | `createUser` | create account (done) | `:username, :email, :password` | nothing | Josh |
 | 4 | `watchlistList` | READ - My Watchlist tab | `:userId` | `JCAT, Name, Type, Status, AddedAt, Note` | |
 | 5 | `watchlistAdd` | CREATE - "+ Watchlist" button | `:userId, :jcat, :note` | nothing | |
 | 6 | `watchlistUpdateNote` | UPDATE - Save note | `:userId, :jcat, :note` | nothing | |
