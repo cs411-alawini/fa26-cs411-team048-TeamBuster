@@ -122,6 +122,9 @@ module.exports = {
 
   // (optional) "Show what the trigger did" button - lets us show the trigger
   // worked during the demo. can skip if the trigger's effect is visible somewhere else.
+  // the trigger itself (see doc/advanced_programs.sql): before an update on
+  // SpaceObject, if the decay date went from empty to filled in, it sets the
+  // status to "Decayed" and deletes that object's rows from Watchlist.
   // params:  :userId
   // returns: any columns
   triggerEffect: `

@@ -13,7 +13,11 @@
 
 -- Trigger
 -- needs: event + condition (IF) + action (INSERT/UPDATE/DELETE)
--- fires on watchlist add/edit/remove
+
+-- Event: before an update on SpaceObject.
+-- Condition: IF the decay date went from empty to filled in.
+-- Action 1: set the new status to "Decayed."
+-- Action 2: delete that object's rows from Watchlist.
 
 -- TODO(team)
 
