@@ -90,10 +90,17 @@ module.exports = {
   // doc/advanced_programs.sql and gets run once on the database.
   // These slots are just what the buttons run.
 
-  // stored procedure - "Run procedure" button
-  // params:  :orgCode, :startYear, :endYear  (any of them can be null if left blank)
-  // returns: any columns. if the procedure returns multiple result sets,
-  //          each one shows up as its own table
+  // stored procedure - "Organization debris report" panel (GET /api/stats)
+  // (also opens when you click an Owner code on the Search tab)
+  // params:  :orgCode  (always filled in)
+  //          :startYear / :endYear are NOT sent anymore (the plan only needs the org);
+  //          if they're still in here they just come through as NULL
+  // returns: any columns. each result set shows up as its own table, captioned:
+  //            1st result set -> "Query A: objects by type and status"
+  //            2nd result set -> "Query B: debris share vs. the average organization"
+  //          a column named Label (in any result set) is shown as a big badge at the
+  //          top, e.g. "Heavy debris producer". columns named Type or Status get
+  //          translated to readable text like on the Search tab.
   callStatsProcedure: `
     SELECT
       :orgCode AS org_code,
@@ -102,9 +109,13 @@ module.exports = {
       'Procedure not implemented yet' AS status;
   `,
 
-  // transaction - "Run transaction" button
-  // params:  :userId
-  // returns: any columns, one table per SELECT
+  // transaction - "Watch all debris from a launch" panel (POST /api/transaction)
+  // params:  :userId     - the signed-in user
+  //          :launchTag  - the launch typed into the box
+  // returns: any columns, one table per SELECT. the 1st one is captioned
+  //          "Query B: your watchlist by owner and status".
+  //          the page also says "added N objects" using the number of rows the
+  //          INSERT changed (the server counts that, nothing extra to return)
   // this one can have multiple statements separated by ; (the whole transaction,
   // isolation level included). if anything fails the server rolls it back.
   // also copy the final version into doc/advanced_programs.sql
@@ -120,13 +131,28 @@ module.exports = {
     COMMIT;
   `,
 
-  // (optional) "Show what the trigger did" button - lets us show the trigger
-  // worked during the demo. can skip if the trigger's effect is visible somewhere else.
+  // ----- trigger demo ("Decay trigger" panel, PUT /api/objects/:jcat/decay-date) -----
   // the trigger itself (see doc/advanced_programs.sql): before an update on
   // SpaceObject, if the decay date went from empty to filled in, it sets the
   // status to "Decayed" and deletes that object's rows from Watchlist.
-  // params:  :userId
-  // returns: any columns
+  // The panel runs: triggerEffect (before) -> setDecayDate -> triggerEffect (after)
+  // and shows the two rows side by side with the changed values highlighted.
+
+  // the UPDATE that fires the trigger
+  // params:  :jcat       - the object picked on the page
+  //          :decayDate  - a date string like '2026-12-04'
+  // returns: nothing (if 0 rows are affected the page says no such object)
+  setDecayDate: `
+    -- TODO(team): write this
+  `,
+
+  // (optional) a snapshot of one object, run before and after setDecayDate
+  // params:  :jcat
+  //          (:userId is NOT sent anymore; if it's still in here it comes through as NULL)
+  // returns: one row for that object. suggested columns:
+  //          JCAT, Name, Status, DDate, WatchlistCount
+  //          (WatchlistCount = how many watchlists the object is on, across all users)
+  //          any columns work - every column whose value changed gets highlighted
   triggerEffect: `
     SELECT
       :userId AS user_id,

@@ -13,6 +13,7 @@
 
 -- Trigger
 -- needs: event + condition (IF) + action (INSERT/UPDATE/DELETE)
+-- fired by the "Set decay date" button (setDecayDate in queries.js)
 
 -- Event: before an update on SpaceObject.
 -- Condition: IF the decay date went from empty to filled in.
@@ -24,16 +25,21 @@
 
 -- Stored procedure
 -- needs: 2+ advanced queries + control structures
--- called by the "Run procedure" button (callStatsProcedure in queries.js)
--- inputs: orgCode, startYear, endYear (any can be null)
+-- called by the "Run report" button (callStatsProcedure in queries.js)
+-- input: orgCode
+
+-- What the user does: opens an org's page, and the procedure runs with that org's ID.
+-- Query A: the org's objects counted by type (payload, rocket body, debris) and status. Uses a join and GROUP BY.
+-- Query B: the org's share of debris compared with the average across all orgs. Uses a subquery with aggregation.
+-- Control: IF/ELSE labels the org, for example "Heavy debris producer," "Average," or "Clean operator."
 
 -- TODO(team)
 
 
 -- Transaction
 -- needs: 2+ advanced queries + isolation level
--- called by the "Run transaction" button (runTransaction in queries.js)
--- input: userId
+-- called by the "Watch all debris from this launch" button (runTransaction in queries.js)
+-- inputs: userId, launchTag
 -- (copy of what's in queries.js)
 
 -- What the user does: picks a launch or an organization and clicks "Watch all debris from this."
