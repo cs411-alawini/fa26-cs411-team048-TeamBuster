@@ -28,6 +28,7 @@ shows up in red on the page and in the terminal.
 | 8 | `callStatsProcedure` | stored procedure button | `:orgCode, :startYear, :endYear` (can be null) | anything | |
 | 9 | `runTransaction` | transaction button | `:userId` | anything | |
 | 10 | `triggerEffect` | (optional) show the trigger worked | `:userId` | anything | |
+| 11 | `globeObjects` | 3D Globe tab (creative component) | none | `JCAT, Name, Type, Status, Owner, LaunchYear, DecayYear, Perigee, Apogee, Inc` | |
 
 Things to watch out for:
 
@@ -37,6 +38,11 @@ Things to watch out for:
 - `runTransaction`: can be multiple statements separated by `;` (the whole transaction, isolation level
   included). If something fails the server rolls back.
 - `callStatsProcedure`: just the part that runs the procedure. The procedure itself goes in the file below.
+- `globeObjects`: runs once when the 3D Globe tab opens. The sliders filter the rows in the browser,
+  so there are no params. `LaunchYear`/`DecayYear` can be a plain year or a date (the page pulls the
+  year out). `DecayYear` is NULL for things still in orbit. `Perigee`/`Apogee` in km, `Inc` in degrees.
+  Rows without a launch year or orbit get skipped. Until it's written, the globe shows the Earth with
+  a "Not built yet" message.
 - If you need different params than what's listed, let whoever's doing the front end know so the
   form/route can be changed.
 
