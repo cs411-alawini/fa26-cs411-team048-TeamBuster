@@ -1,6 +1,6 @@
 // advanced.js - Advanced tab (one section per Stage 4 feature)
 //   1. stored procedure  - callStatsProcedure  (GET /api/stats)
-//   2. transaction       - runTransaction      (POST /api/transaction)
+//   2. transaction       - runTransaction      (POST /api/transaction, sends orgCode)
 //   3. trigger           - setDecayDate + triggerEffect (PUT /api/objects/:jcat/decay-date)
 //   4. constraints       - reuses the watchlist routes with bad input on purpose
 // the SQL for all of these is written by the team (app/queries.js, doc/advanced_programs.sql)
@@ -69,10 +69,10 @@ function findColumnValue(resultSets, columnName) {
   return null;
 }
 
-// ---------- 2. transaction: watch all debris from a launch ----------
+// ---------- 2. transaction: watch all debris from an organization ----------
 
 const transactionForm = document.getElementById('transaction-form');
-const transactionLaunch = document.getElementById('transaction-launch');
+const transactionOrg = document.getElementById('transaction-org');
 const transactionMessage = document.getElementById('transaction-message');
 const transactionResults = document.getElementById('transaction-results');
 
@@ -83,20 +83,21 @@ transactionForm.addEventListener('submit', async (e) => {
     showMessage(transactionMessage, 'Sign in on the Account tab first.', 'error');
     return;
   }
-  const launchTag = transactionLaunch.value.trim();
-  if (!launchTag) {
-    showMessage(transactionMessage, 'Type a launch tag first.', 'error');
+  // the organization code the user typed (e.g. NASA), sent to the server as orgCode
+  const orgCode = transactionOrg.value.trim();
+  if (!orgCode) {
+    showMessage(transactionMessage, 'Type an organization code first.', 'error');
     return;
   }
 
   transactionResults.replaceChildren();
   showMessage(transactionMessage, 'Running the transaction…');
   try {
-    const data = await api('/api/transaction', 'POST', { userId: user.UserID, launchTag });
+    const data = await api('/api/transaction', 'POST', { userId: user.UserID, orgCode });
     renderResultSets(transactionResults, data.resultSets, ['Query B: your watchlist by owner and status']);
     showMessage(
       transactionMessage,
-      `Committed. Added ${data.rowsAdded} object(s) from launch ${launchTag} to your watchlist.`,
+      `Committed. Added ${data.rowsAdded} object(s) from organization ${orgCode} to your watchlist.`,
       'ok',
     );
     refreshTriggerOptions(); // the trigger box lists watchlist objects
