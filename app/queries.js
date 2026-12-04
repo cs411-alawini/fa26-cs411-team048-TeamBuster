@@ -143,6 +143,7 @@ module.exports = {
   //   Inc         - inclination in degrees
   // rows with no LaunchYear, or no Perigee and no Apogee, are skipped by the page
   globeObjects: `
-    -- TODO(team): write the query for the 3D globe (see the comment above)
+    SELECT s.JCAT, s.Name, s.Type, s.Status, s.Owner, l.Launch_Date as LaunchYear, s.DDate as DecayYear, s.Perigee, s.Apogee, s.Inc
+    FROM SpaceObject as s JOIN Launch as l ON s.LaunchTag = l.LaunchTag;
   `,
 };
