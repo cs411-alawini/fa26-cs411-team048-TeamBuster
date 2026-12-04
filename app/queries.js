@@ -152,6 +152,9 @@ module.exports = {
   // returns: nothing (if 0 rows are affected the page says no such object)
   setDecayDate: `
     -- TODO(team): write this
+    UPDATE SpaceObject
+    SET DDate = :decayDate
+    WHERE JCAT = :jcat
   `,
 
   // (optional) a snapshot of one object, run before and after setDecayDate
