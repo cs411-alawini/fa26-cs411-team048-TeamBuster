@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Space Junk Tracker</title>
   <link rel="stylesheet" href="style.css" />
+  <!-- three.js (3D library) for the 3D Globe tab. This just tells the browser where
+       "three" lives; js/globe.js only downloads it the first time that tab is opened. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
   <header>
@@ -18,6 +28,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab-button active" data-tab="search" role="tab">Search</button>
     <button class="tab-button" data-tab="watchlist" role="tab">My Watchlist</button>
+    <button class="tab-button" data-tab="globe" role="tab">3D Globe</button>
     <button class="tab-button" data-tab="advanced" role="tab">Advanced</button>
     <button class="tab-button" data-tab="account" role="tab">Account</button>
   </nav>
@@ -74,6 +85,83 @@
           </thead>
           <tbody></tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- 3D globe tab (js/globe.js) - our creative component -->
+    <section id="tab-globe" class="tab" hidden>
+      <h2>3D Globe</h2>
+      <p class="hint">
+        Drag to spin, scroll to zoom, click a dot to see what it is.
+        Press Play to watch space fill up from 1957 to today.
+      </p>
+      <p id="globe-message" class="message"></p>
+
+      <div class="globe-layout">
+        <div class="globe-main">
+          <!-- the 3D canvas gets added in here -->
+          <div id="globe-view" class="globe-view">
+            <div class="globe-overlay">
+              <span id="globe-overlay-year" class="globe-overlay-year"></span>
+              <span id="globe-overlay-count" class="globe-overlay-count"></span>
+            </div>
+          </div>
+
+          <div class="globe-controls">
+            <div class="slider-row">
+              <label for="globe-year">Year</label>
+              <input id="globe-year" type="range" step="1" />
+              <output id="globe-year-label"></output>
+              <button id="globe-play" type="button" class="secondary">▶ Play</button>
+            </div>
+            <div class="slider-row">
+              <label for="globe-alt-min">Altitude from</label>
+              <input id="globe-alt-min" type="range" min="0" step="1" />
+              <output id="globe-alt-min-label"></output>
+            </div>
+            <div class="slider-row">
+              <label for="globe-alt-max">Altitude to</label>
+              <input id="globe-alt-max" type="range" min="0" step="1" />
+              <output id="globe-alt-max-label"></output>
+            </div>
+            <div class="presets">
+              <span class="hint">Orbits:</span>
+              <button type="button" class="small" data-alt-preset="all">All</button>
+              <button type="button" class="small" data-alt-preset="leo" title="Low Earth orbit, under 2,000 km">Low (LEO)</button>
+              <button type="button" class="small" data-alt-preset="meo" title="Medium Earth orbit, 2,000 to 35,000 km">Medium (MEO)</button>
+              <button type="button" class="small" data-alt-preset="geo" title="Geostationary belt, about 35,786 km">Geostationary (GEO)</button>
+              <button type="button" class="small" data-alt-preset="high" title="Above the geostationary belt">Beyond GEO</button>
+            </div>
+            <p id="globe-count" class="hint"></p>
+            <p class="hint">
+              Altitude is the average of perigee and apogee. Dots are placed on simple circular
+              orbits with the right height, tilt and speed; their exact spot along the orbit is made up.
+            </p>
+          </div>
+        </div>
+
+        <aside class="globe-side">
+          <div class="panel">
+            <h3>Show</h3>
+            <div id="globe-types"></div>
+            <label class="type-toggle"><input id="globe-spin" type="checkbox" checked /> Animate orbits</label>
+          </div>
+
+          <div class="panel">
+            <h3>Find an object</h3>
+            <form id="globe-find-form" class="row-form" autocomplete="off">
+              <input id="globe-find-input" placeholder="e.g. Hubble" />
+              <button type="submit">Find</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Selected object</h3>
+            <p id="globe-info-empty" class="hint">Click a dot on the globe.</p>
+            <dl id="globe-info" hidden></dl>
+            <button id="globe-add" type="button" class="small" hidden>+ Watchlist</button>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -165,6 +253,7 @@
   <script src="js/common.js"></script>
   <script src="js/search.js"></script>
   <script src="js/watchlist.js"></script>
+  <script src="js/globe.js"></script>
   <script src="js/advanced.js"></script>
   <script src="js/account.js"></script>
   <script src="js/status.js"></script>
