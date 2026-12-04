@@ -164,9 +164,10 @@ module.exports = {
   //          (WatchlistCount = how many watchlists the object is on, across all users)
   //          any columns work - every column whose value changed gets highlighted
   triggerEffect: `
-    SELECT
-      :userId AS user_id,
-      'Trigger not implemented yet' AS status;
+    SELECT s.JCAT, s.Name, s.Status, s.DDate, count(*) as WatchlistCount
+    FROM SpaceObject as s join Watchlist as w on s.JCAT = w.JCAT
+    WHERE s.JCAT = :jcat
+    GROUP BY s.JCAT, s.NAME, s.STATUS, s.DDATE
   `,
 
   // ---------- 3D globe (creative component) ----------
