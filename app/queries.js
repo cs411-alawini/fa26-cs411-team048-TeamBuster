@@ -93,7 +93,7 @@ module.exports = {
   // stored procedure - "Organization debris report" panel (GET /api/stats)
   // (also opens when you click an Owner code on the Search tab)
   // params:  :orgCode  (always filled in)
-  //          :startYear / :endYear are NOT sent anymore (the plan only needs the org);
+  //          :orgCode
   //          if they're still in here they just come through as NULL
   // returns: any columns. each result set shows up as its own table, captioned:
   //            1st result set -> "Query A: objects by type and status"
@@ -102,11 +102,7 @@ module.exports = {
   //          top, e.g. "Heavy debris producer". columns named Type or Status get
   //          translated to readable text like on the Search tab.
   callStatsProcedure: `
-    SELECT
-      :orgCode AS org_code,
-      :startYear AS start_year,
-      :endYear AS end_year,
-      'Procedure not implemented yet' AS status;
+    
   `,
 
   // transaction - "Watch all debris from an organization" panel (POST /api/transaction)

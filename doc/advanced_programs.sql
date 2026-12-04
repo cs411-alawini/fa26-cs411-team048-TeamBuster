@@ -47,4 +47,22 @@
 -- Query B: shows the user's updated watchlist grouped by owner and status (in orbit vs. decayed), with counts. This is a join across Watchlist, SpaceObject and Organization with GROUP BY.
 -- Isolation: REPEATABLE READ. The insert and the summary see the same snapshot, so the counts match what was just added.
 
--- TODO(team)
+-- SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+--     START TRANSACTION;
+
+--     INSERT INTO Watchlist
+--     SELECT :userId as UserID, s.JCAT, NOW(), NULL
+--     FROM SpaceObject s JOIN Organization o ON s.Owner = o.Code
+--     WHERE o.Code = :orgCode AND s.JCAT NOT IN (
+--       SELECT JCAT
+--       FROM Watchlist
+--       WHERE UserID = :userId);
+
+--     SELECT w.JCAT, s.Name
+--     FROM Watchlist w JOIN SpaceObject s ON w.JCAT = s.JCAT
+--     WHERE userID = :userId
+--     LIMIT 20;
+
+--     COMMIT;
+-- TODONE
