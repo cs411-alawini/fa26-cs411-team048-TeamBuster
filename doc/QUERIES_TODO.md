@@ -55,7 +55,7 @@ Cloud SQL (Cloud SQL Studio or Workbench). They're not in `queries.js`.
 |---|---|---|
 | Stored procedure | 2+ advanced queries, control structures (IF/loop/cursor) | Advanced tab, "Run procedure" (#8) |
 | Transaction | 2+ advanced queries, isolation level | Advanced tab, "Run transaction" (#9) |
-| Trigger | event + IF condition + action (insert/update/delete) | fires on watchlist add/edit/remove, #10 shows it |
+| Trigger | event + IF condition + action (insert/update/delete) | fires before an update on SpaceObject when the decay date gets filled in: sets status to "Decayed" and removes the object from every watchlist. #10 shows it |
 | Constraints | PKs/FKs at least, CHECKs are encouraged | errors show in red when input is rejected |
 
 Advanced query = at least two of: joining multiple tables, set operators, GROUP BY, or a subquery that
