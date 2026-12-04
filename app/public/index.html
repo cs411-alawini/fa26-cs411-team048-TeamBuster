@@ -197,10 +197,10 @@
 
       <!-- 2. transaction -->
       <div class="panel" id="panel-transaction">
-        <h3>2. Watch all debris from a launch <span class="tag">transaction</span></h3>
+        <h3>2. Watch all debris from an organization <span class="tag">transaction</span></h3>
         <ul class="explain">
-          <li><b>Query A:</b> adds every debris object from that launch that you aren't already watching (INSERT driven by a subquery, with NOT EXISTS).</li>
-          <li><b>Query B:</b> your updated watchlist grouped by owner and status, with counts (join + GROUP BY).</li>
+          <li><b>Query A:</b> adds every debris object from that organization that you aren't already watching (INSERT driven by a subquery, with NOT IN).</li>
+          <li><b>Query B:</b> your updated watchlist.</li>
           <li><b>Isolation level:</b> REPEATABLE READ, so the summary sees the same snapshot as the insert.</li>
         </ul>
         <ol class="demo-steps">

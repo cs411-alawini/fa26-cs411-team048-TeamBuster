@@ -111,7 +111,7 @@ module.exports = {
 
   // transaction - "Watch all debris from a launch" panel (POST /api/transaction)
   // params:  :userId     - the signed-in user
-  //          :launchTag  - the launch typed into the box
+  //          :orgCode  - the launch typed into the box
   // returns: any columns, one table per SELECT. the 1st one is captioned
   //          "Query B: your watchlist by owner and status".
   //          the page also says "added N objects" using the number of rows the
@@ -126,14 +126,14 @@ module.exports = {
 
     INSERT INTO Watchlist
     SELECT :userId as UserID, s.JCAT, NOW(), NULL
-    FROM SpaceObject s JOIN Launch l ON s.LaunchTag = l.LaunchTag
-    WHERE l.LaunchTag = :launchtag AND s.JCAT NOT IN (
+    FROM SpaceObject s JOIN Organization o ON s.Owner = o.Code
+    WHERE o.Code = :orgCode AND s.JCAT NOT IN (
       SELECT JCAT
       FROM Watchlist
       WHERE UserID = :userId);
 
-    SELECT w.JCAT, s.Owner
-    FROM Watchlist as w JOIN SpaceObject as s ON w.JCAT = s.JCAT JOIN Organization as o ON s.Owner = o.Code
+    SELECT w.JCAT, s.Name
+    FROM Watchlist w JOIN SpaceObject s ON w.JCAT = s.JCAT
     WHERE userID = :userId;
 
     COMMIT;
@@ -152,9 +152,6 @@ module.exports = {
   // returns: nothing (if 0 rows are affected the page says no such object)
   setDecayDate: `
     -- TODO(team): write this
-    UPDATE SpaceObject
-    SET DDate = :decayDate
-    WHERE JCAT = :jcat
   `,
 
   // (optional) a snapshot of one object, run before and after setDecayDate
