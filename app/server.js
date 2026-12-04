@@ -226,6 +226,13 @@ app.get('/api/trigger-effect', route(async (req, res) => {
   res.json(await runMulti('triggerEffect', { userId }));
 }));
 
+// 3D Globe tab - globeObjects
+// the page loads this once, then the year/altitude sliders and type checkboxes
+// filter it in the browser (js/globe.js), so moving a slider doesn't re-run the query
+app.get('/api/globe', route(async (req, res) => {
+  res.json(await runQuery('globeObjects'));
+}));
+
 const PORT = Number(process.env.PORT || 3000);
 app.listen(PORT, async () => {
   console.log(`Space Junk Tracker running at http://localhost:${PORT}`);

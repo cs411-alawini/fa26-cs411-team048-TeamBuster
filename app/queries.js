@@ -129,4 +129,20 @@ module.exports = {
       :userId AS user_id,
       'Trigger not implemented yet' AS status;
   `,
+
+  // ---------- 3D globe (creative component) ----------
+
+  // GET /api/globe - the "3D Globe" tab loads this once, then the year slider,
+  // altitude sliders and type checkboxes filter the rows in the browser (js/globe.js)
+  // params:  none
+  // returns: one row per object to draw on the globe:
+  //   JCAT, Name, Type, Status, Owner
+  //   LaunchYear  - year it was launched (a number like 1990 or a date, both work)
+  //   DecayYear   - year it came down / re-entered (number or date), NULL if still up
+  //   Perigee, Apogee  - km above the Earth
+  //   Inc         - inclination in degrees
+  // rows with no LaunchYear, or no Perigee and no Apogee, are skipped by the page
+  globeObjects: `
+    -- TODO(team): write the query for the 3D globe (see the comment above)
+  `,
 };
