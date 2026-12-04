@@ -62,17 +62,29 @@ async function runQuery(name, params = {}) {
 }
 
 // for the transaction + procedure slots, which can return more than one result set.
-// returns a list of row arrays (one per SELECT), skipping the non-select results
-async function runMulti(name, params = {}) {
+// returns { resultSets, affectedRows }
+//   resultSets   - a list of row arrays (one per SELECT)
+//   affectedRows - rows changed by all the INSERT/UPDATE/DELETE statements added up
+//                  (the transaction page uses this to say "added N objects")
+async function runMultiDetailed(name, params = {}) {
   const sql = queries[name];
   if (!isWritten(sql)) throw notWritten(name);
   let conn;
   try {
     conn = await multiPool.getConnection();
     const [result] = await conn.query(sql, params);
-    if (!Array.isArray(result)) return [];
+    // a single INSERT/UPDATE/DELETE gives back one ResultSetHeader, not an array
+    if (!Array.isArray(result)) return { resultSets: [], affectedRows: result.affectedRows || 0 };
+
     const isMultiple = result.some((r) => Array.isArray(r) || r?.constructor?.name === 'ResultSetHeader');
-    return isMultiple ? result.filter(Array.isArray) : [result];
+    if (!isMultiple) return { resultSets: [result], affectedRows: 0 };
+
+    // several statements: arrays are SELECT results, the rest are headers with counts
+    const resultSets = result.filter(Array.isArray);
+    const affectedRows = result
+      .filter((r) => !Array.isArray(r))
+      .reduce((sum, header) => sum + (header.affectedRows || 0), 0);
+    return { resultSets, affectedRows };
   } catch (err) {
     // if something failed halfway through a transaction, roll it back so the
     // connection doesn't go back into the pool with it still open
@@ -81,6 +93,11 @@ async function runMulti(name, params = {}) {
   } finally {
     if (conn) conn.release();
   }
+}
+
+// same as above but only the list of result sets
+async function runMulti(name, params = {}) {
+  return (await runMultiDetailed(name, params)).resultSets;
 }
 
 // wraps a route so thrown errors turn into { error: "..." } json
@@ -116,14 +133,12 @@ function requireUserId(value) {
   return /^\d+$/.test(text) ? Number(text) : text;
 }
 
-function optionalYear(value, label) {
+// "2026-12-04" style date (what an <input type="date"> sends)
+function requireDate(value, label) {
   const text = String(value ?? '').trim();
-  if (!text) return null;
-  const year = Number(text);
-  if (!Number.isInteger(year) || year < 1900 || year > 2100) {
-    throw new HttpError(400, `${label} should be a year like 1990.`);
-  }
-  return year;
+  const ok = /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text));
+  if (!ok) throw new HttpError(400, `${label} should be a date like 2026-12-04.`);
+  return text;
 }
 
 // ---------------- routes ----------------
@@ -206,25 +221,44 @@ app.delete('/api/watchlist/:jcat', route(async (req, res) => {
 }));
 
 // stored procedure - callStatsProcedure
-// all three filters are optional (null if left blank)
+// "Organization debris report": runs the procedure for one organization
+// sends back a list of result sets (one table each)
 app.get('/api/stats', route(async (req, res) => {
-  const orgCode = optionalText(req.query.orgCode);
-  const startYear = optionalYear(req.query.startYear, 'Start year');
-  const endYear = optionalYear(req.query.endYear, 'End year');
-  res.json(await runMulti('callStatsProcedure', { orgCode, startYear, endYear }));
+  const orgCode = requireText(req.query.orgCode, 'Organization code', 50);
+  res.json(await runMulti('callStatsProcedure', { orgCode }));
 }));
 
 // transaction - runTransaction
+// "Watch all debris from a launch": adds the launch's debris to this user's watchlist
+// sends back { resultSets, rowsAdded }
 app.post('/api/transaction', route(async (req, res) => {
   const userId = requireUserId(req.body.userId);
-  res.json(await runMulti('runTransaction', { userId }));
+  const launchTag = requireText(req.body.launchTag, 'Launch tag', 50);
+  const { resultSets, affectedRows } = await runMultiDetailed('runTransaction', { userId, launchTag });
+  res.json({ resultSets, rowsAdded: affectedRows });
 }));
 
-// shows what the trigger changed - triggerEffect (optional)
-app.get('/api/trigger-effect', route(async (req, res) => {
-  const userId = requireUserId(req.query.userId);
-  res.json(await runMulti('triggerEffect', { userId }));
+// trigger demo - setDecayDate (the UPDATE that fires the trigger)
+// also runs triggerEffect before and after, so the page can show what changed.
+// sends back { before, after } - each is one row, or null if triggerEffect isn't written
+app.put('/api/objects/:jcat/decay-date', route(async (req, res) => {
+  const jcat = requireText(req.params.jcat, 'JCAT', 50);
+  const decayDate = requireDate(req.body.decayDate, 'Decay date');
+
+  const before = await objectSnapshot(jcat);
+  const result = await runQuery('setDecayDate', { jcat, decayDate });
+  if (result.affectedRows === 0) throw new HttpError(404, `No space object with JCAT "${jcat}".`);
+  const after = await objectSnapshot(jcat);
+
+  res.json({ before, after });
 }));
+
+// one row from triggerEffect for this object, or null if that slot is still empty
+async function objectSnapshot(jcat) {
+  if (!isWritten(queries.triggerEffect)) return null;
+  const [rows = []] = await runMulti('triggerEffect', { jcat });
+  return rows[0] ?? null;
+}
 
 // 3D Globe tab - globeObjects
 // the page loads this once, then the year/altitude sliders and type checkboxes

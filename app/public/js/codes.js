@@ -164,6 +164,9 @@ const STATUS_NAMES = {
 
   // bad catalog entry
   'ERR': 'Catalog error',
+
+  // not a GCAT code: our decay trigger sets this (see doc/advanced_programs.sql)
+  'DECAYED': 'Decayed',
 };
 
 // "R" -> "Reentered (natural decay)". Unknown codes are shown as-is.

@@ -143,6 +143,41 @@ button.small, button.secondary {
 button.small:hover, button.secondary:hover { background: #e6e6e6; }
 button.danger { color: var(--red); }
 
+/* a button that looks like a link (Owner codes on the Search tab) */
+button.link {
+  padding: 0;
+  color: var(--blue);
+  background: none;
+  border: none;
+  text-decoration: underline;
+}
+button.link:hover { background: none; color: var(--navy); }
+
+/* Advanced tab: what the SQL does + the steps to follow in the demo */
+.explain { margin: 0 0 8px; padding-left: 20px; font-size: 0.92rem; }
+.demo-steps {
+  margin: 0 0 4px;
+  padding: 6px 10px 6px 30px;
+  font-size: 0.9rem;
+  background: #f6f8fb;
+  border-left: 3px solid var(--blue);
+}
+.constraint-tests { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+
+/* the procedure's IF/ELSE label, shown big */
+.badge {
+  display: inline-block;
+  margin: 8px 0 4px;
+  padding: 4px 12px;
+  font-weight: bold;
+  color: #fff;
+  background: var(--navy);
+  border-radius: 3px;
+}
+
+/* trigger before/after: values that changed */
+td.changed { background: #fff3c4; font-weight: bold; }
+
 .message { min-height: 1.4em; color: var(--gray); }
 .panel .message:empty { display: none; }
 .message-ok { color: var(--green); }
