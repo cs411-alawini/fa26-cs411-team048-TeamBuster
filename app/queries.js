@@ -136,7 +136,8 @@ module.exports = {
 
     SELECT w.JCAT, s.Name
     FROM Watchlist w JOIN SpaceObject s ON w.JCAT = s.JCAT
-    WHERE userID = :userId;
+    WHERE userID = :userId
+    LIMIT 20;
 
     COMMIT;
   `,
