@@ -19,6 +19,7 @@
 -- Condition: IF the decay date went from empty to filled in.
 -- Action 1: set the new status to "Decayed."
 -- Action 2: delete that object's rows from Watchlist.
+DELIMITER $$
 
 CREATE TRIGGER DecayTrigger
 BEFORE UPDATE ON SpaceObject
@@ -29,7 +30,9 @@ BEGIN
         DELETE FROM Watchlist
         WHERE JCAT = NEW.JCAT;
     END IF;
-END;
+END$$
+
+DELIMITER ;
 
 
 -- Stored procedure
@@ -45,35 +48,37 @@ END;
 -- TODO(team)
 DELIMITER //
 
-CREATE PROCEDURE ourproc
-    IN orgcode VARCHAR(8)
-as
+CREATE PROCEDURE ourproc(IN orgcode VARCHAR(8))
 BEGIN
-    DECLARE dcount INT;
-    DECLARE davg REAL;
-    DECLARE d VARCHAR(100);
+    DECLARE dcount INT DEFAULT 0;
+    DECLARE davg REAL DEFAULT 0.0;
+    DECLARE d VARCHAR(100) DEFAULT NULL;
 
     SELECT COUNT(s.Type) INTO dcount
     FROM Organization o JOIN SpaceObject s ON s.Owner = o.Code
-    WHERE o.Code = orgcode
-    GROUP BY s.Type
-    HAVING s.Type LIKE "D%";
+    WHERE o.Code = orgcode AND s.Type LIKE 'D%'; 
 
-    SELECT AVG(s.Type) INTO dvg
-    FROM Organization o JOIN SpaceObject s ON s.Owner = o.Code
-    WHERE s.Type LIKE "D%"
-    GROUP BY o.Code;
+    SELECT AVG(cnt) INTO davg
+    FROM (
+        SELECT COUNT(*) AS cnt
+        FROM Organization o
+        JOIN SpaceObject s ON s.Owner = o.Code
+        WHERE s.Type LIKE 'D%'
+        GROUP BY o.Code
+    ) AS t;
 
-    IF (dcount / davg) > 1.10 THEN
-        SET d = "Heavy debris producer";
+    IF davg IS NULL OR davg = 0 THEN
+        SET d = 'd is NULL or 0';
+    ELSEIF (dcount / davg) > 1.10 THEN
+        SET d = 'Heavy debris producer';
     ELSEIF (dcount / davg) < 0.90 THEN
-        SET d = "Clean operator";
+        SET d = 'Clean operator';
     ELSE
-        SET d = "Average debris producer";
+        SET d = 'Average debris producer';
     END IF;
 
-    SELECT d;
-END//
+    SELECT d AS DebrisStatus;
+END //
 
 DELIMITER ;
 
