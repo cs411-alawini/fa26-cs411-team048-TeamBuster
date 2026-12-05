@@ -18,9 +18,12 @@
 </head>
 <body>
   <header>
-    <h1>Space Junk Tracker</h1>
+    <div class="brand">
+      <h1>Space Junk Tracker</h1>
+      <p class="subtitle">The history of everything humanity has put in orbit</p>
+    </div>
     <div class="header-right">
-      <span id="user-badge" class="status">Not signed in</span>
+      <button id="user-badge" type="button" class="status">Sign in</button>
       <span id="db-status" class="status">Checking database…</span>
     </div>
   </header>
@@ -66,9 +69,18 @@
     <!-- watchlist tab (js/watchlist.js) -->
     <section id="tab-watchlist" class="tab" hidden>
       <h2>My Watchlist</h2>
-      <p class="hint">Add objects from the Search tab. You can edit notes or remove objects here.</p>
+      <p class="hint">Objects you're keeping an eye on, newest first. Edit a note and click Save, or remove an object.</p>
 
       <p id="watchlist-message" class="message"></p>
+
+      <!-- page buttons (js/watchlist.js shows 20 objects per page) -->
+      <nav id="watchlist-pager" class="pager" aria-label="Watchlist pages" hidden>
+        <button type="button" class="small" data-page="first" aria-label="First page">« First</button>
+        <button type="button" class="small" data-page="prev" aria-label="Previous page">‹ Prev</button>
+        <span id="watchlist-page-label" class="pager-label"></span>
+        <button type="button" class="small" data-page="next" aria-label="Next page">Next ›</button>
+        <button type="button" class="small" data-page="last" aria-label="Last page">Last »</button>
+      </nav>
 
       <div class="table-wrap">
         <table id="watchlist-table" hidden>
@@ -166,22 +178,22 @@
     </section>
 
     <!-- advanced tab (js/advanced.js)
-         one panel per Stage 4 feature. each panel says what the SQL does (matches
-         doc/advanced_programs.sql) and has numbered steps to follow in the demo -->
+         one panel per advanced database program. each panel explains what the SQL
+         does (source in app/queries.js and doc/advanced_programs.sql) and how to try it -->
     <section id="tab-advanced" class="tab" hidden>
       <h2>Advanced database features</h2>
       <p class="hint">
-        Each box below runs one of our advanced programs. Sign in first (Account tab);
-        the transaction, trigger and constraint demos use your watchlist.
+        Each box below runs one of our advanced database programs. Sign in first (Account tab);
+        the transaction, trigger and constraint boxes work with your watchlist.
       </p>
 
       <!-- 1. stored procedure -->
       <div class="panel" id="panel-procedure">
         <h3>1. Organization debris report <span class="tag">stored procedure</span></h3>
         <ul class="explain">
-          <li><b>Query A:</b> the organization's objects counted by type (payload, rocket body, debris) and status (join + GROUP BY).</li>
-          <li><b>Query B:</b> its share of debris compared with the average across all organizations (subquery with aggregation).</li>
-          <li><b>Control flow:</b> IF/ELSE gives it a label like "Heavy debris producer", "Average" or "Clean operator".</li>
+          <li><b>Query A:</b> counts the organization's debris objects (join of Organization and SpaceObject).</li>
+          <li><b>Query B:</b> the average debris count across all organizations (GROUP BY in a subquery, then AVG).</li>
+          <li><b>Control flow:</b> IF/ELSEIF compares the two. More than 10% above average is a "Heavy debris producer", more than 10% below is a "Clean operator", anything in between is an "Average debris producer".</li>
         </ul>
         <ol class="demo-steps">
           <li>Type an organization code, or click an <b>Owner</b> code on the Search tab.</li>
@@ -197,20 +209,20 @@
 
       <!-- 2. transaction -->
       <div class="panel" id="panel-transaction">
-        <h3>2. Watch all debris from an organization <span class="tag">transaction</span></h3>
+        <h3>2. Watch everything from an organization <span class="tag">transaction</span></h3>
         <ul class="explain">
-          <li><b>Query A:</b> adds every debris object owned by that organization that you aren't already watching (INSERT driven by a subquery, with NOT EXISTS).</li>
-          <li><b>Query B:</b> your updated watchlist grouped by owner and status, with counts (join + GROUP BY).</li>
-          <li><b>Isolation level:</b> REPEATABLE READ, so the summary sees the same snapshot as the insert.</li>
+          <li><b>Query A:</b> INSERT … SELECT adds every object the organization owns (join of SpaceObject and Organization), skipping objects already on your watchlist (NOT IN subquery).</li>
+          <li><b>Query B:</b> reads back your updated watchlist joined with SpaceObject for the names.</li>
+          <li><b>Isolation level:</b> REPEATABLE READ, so both queries work from the same consistent view of the data.</li>
         </ul>
         <ol class="demo-steps">
-          <li>Type an organization code and click the button: it adds the debris and shows the summary.</li>
-          <li>Click it again: 0 objects get added, because NOT EXISTS skips what you already watch.</li>
+          <li>Type an organization code and click the button. It adds the objects and shows your watchlist.</li>
+          <li>Click it again. 0 objects get added, because the subquery skips what you already watch.</li>
           <li>If any step fails, everything is rolled back and nothing is added.</li>
         </ol>
         <form id="transaction-form" class="row-form" autocomplete="off">
           <input id="transaction-org" placeholder="Organization code (e.g. NASA)" />
-          <button type="submit">Watch all debris from this organization</button>
+          <button type="submit">Watch everything from this organization</button>
         </form>
         <p id="transaction-message" class="message"></p>
         <div id="transaction-results"></div>
@@ -222,12 +234,12 @@
         <ul class="explain">
           <li><b>Event:</b> before an update on SpaceObject.</li>
           <li><b>Condition:</b> IF the decay date went from empty to filled in.</li>
-          <li><b>Actions:</b> set the status to "Decayed", and delete that object's rows from Watchlist.</li>
+          <li><b>Actions:</b> set the status to "Decayed", and delete that object from every watchlist.</li>
         </ul>
         <ol class="demo-steps">
           <li>Pick an object from your watchlist (it has to still be in orbit, with no decay date).</li>
           <li>Click <b>Set decay date</b>. The page only runs the UPDATE; the trigger does the rest.</li>
-          <li>Compare Before and After below, then open My Watchlist: the object is gone.</li>
+          <li>Check the result below, then open My Watchlist: the object is gone.</li>
         </ol>
         <form id="trigger-form" class="row-form" autocomplete="off">
           <input id="trigger-jcat" list="trigger-jcat-options" placeholder="JCAT (pick from your watchlist)" />
@@ -283,13 +295,8 @@
   </main>
 
   <footer>
-    <!-- for us: shows which queries in app/queries.js are still empty -->
-    <details id="checklist">
-      <summary id="checklist-summary">SQL checklist</summary>
-      <ul id="checklist-list"></ul>
-      <p class="hint">Fill these in app/queries.js (see doc/QUERIES_TODO.md)</p>
-    </details>
-    <p>CS 411 · Team048 TeamBuster</p>
+    <p>Space Junk Tracker · CS 411 Team048 TeamBuster</p>
+    <p>Space object and launch data from GCAT, Jonathan McDowell's General Catalog of Artificial Space Objects.</p>
   </footer>
 
   <!-- common.js has to load first -->

@@ -1,6 +1,6 @@
 {
   "name": "space-junk-tracker",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "CS 411 Team048 TeamBuster - Space Junk Tracker web app",
   "main": "server.js",

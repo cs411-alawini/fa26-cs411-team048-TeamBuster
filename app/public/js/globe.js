@@ -654,7 +654,6 @@
       if (skipped) text += ` (${skipped.toLocaleString()} skipped: no launch year or orbit data.)`;
       showMessage(message, text, 'ok');
     } catch (err) {
-      // e.g. 501 "Not built yet" until the globeObjects query is written
       showMessage(message, err.message, 'error');
     } finally {
       loading = false;
@@ -776,7 +775,7 @@
       showMessage(message, `Added "${o.name}" to your watchlist.`, 'ok');
     } catch (err) {
       addButton.disabled = false;
-      showMessage(message, err.message, 'error');
+      showMessage(message, watchlistAddError(err, o.name), 'error');
     }
   }
 

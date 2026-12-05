@@ -25,6 +25,13 @@ function showMessage(el, text, kind = 'info') {
   el.className = `message message-${kind}`;
 }
 
+// error text for a failed "+ Watchlist" click. MySQL rejects a second copy of the
+// same object (Watchlist's primary key), which we show as a plain sentence
+function watchlistAddError(err, name) {
+  if (err.status === 400 && /duplicate/i.test(err.message)) return `"${name}" is already on your watchlist.`;
+  return err.message;
+}
+
 // table cell - uses textContent so database values can't inject html
 function cell(value) {
   const td = document.createElement('td');

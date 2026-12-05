@@ -9,8 +9,8 @@ function renderAccount() {
   document.getElementById('signed-in-view').hidden = !user;
   document.getElementById('signed-out-view').hidden = Boolean(user);
   document.getElementById('signed-in-name').textContent = user ? user.Username : '';
-  userBadge.textContent = user ? `Signed in: ${user.Username}` : 'Not signed in';
-  userBadge.className = `status ${user ? 'status-ok' : 'status-checking'}`;
+  userBadge.textContent = user ? `Signed in as ${user.Username}` : 'Sign in';
+  userBadge.title = user ? 'Account' : 'Sign in or create an account';
 }
 
 document.getElementById('login-form').addEventListener('submit', async (e) => {

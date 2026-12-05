@@ -34,7 +34,7 @@ Google "what is my ip". Then go to **Cloud SQL → cs411-teambuster → Connecti
 npm run dev
 ```
 
-Open http://localhost:3000. The top-right should say **DB connected**.
+Open http://localhost:3000. The top-right should say **Database connected**.
 
 ## If it doesn't connect
 

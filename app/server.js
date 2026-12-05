@@ -22,7 +22,7 @@ class HttpError extends Error {
   }
 }
 
-// a slot counts as written once it has something besides -- comments
+// true if a query in queries.js has SQL in it (not just -- comments)
 function isWritten(sql) {
   if (!sql) return false;
   const code = sql
@@ -34,7 +34,7 @@ function isWritten(sql) {
 }
 
 function notWritten(name) {
-  return new HttpError(501, `Not built yet: "${name}" still needs to be written in app/queries.js`);
+  return new HttpError(501, `The "${name}" query in app/queries.js is empty.`);
 }
 
 // mysql error codes that mean the input was rejected (duplicate key, foreign key,
@@ -61,7 +61,7 @@ async function runQuery(name, params = {}) {
   }
 }
 
-// for the transaction + procedure slots, which can return more than one result set.
+// for the transaction and stored procedure, which can return more than one result set.
 // returns { resultSets, affectedRows }
 //   resultSets   - a list of row arrays (one per SELECT)
 //   affectedRows - rows changed by all the INSERT/UPDATE/DELETE statements added up
@@ -152,11 +152,6 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-// which slots in queries.js are filled in (for the checklist at the bottom of the page)
-app.get('/api/queries', (req, res) => {
-  res.json(Object.keys(queries).map((name) => ({ name, written: isWritten(queries[name]) })));
-});
-
 // search - searchObjects
 app.get('/api/objects/search', route(async (req, res) => {
   const keyword = String(req.query.q || '').trim();
@@ -222,14 +217,14 @@ app.delete('/api/watchlist/:jcat', route(async (req, res) => {
 
 // stored procedure - callStatsProcedure
 // "Organization debris report": runs the procedure for one organization
-// sends back a list of result sets (one table each)
+// sends back a list of result sets
 app.get('/api/stats', route(async (req, res) => {
   const orgCode = requireText(req.query.orgCode, 'Organization code', 50);
   res.json(await runMulti('callStatsProcedure', { orgCode }));
 }));
 
 // transaction - runTransaction
-// "Watch all debris from an organization": adds that organization's debris to this user's watchlist
+// "Watch everything from an organization": adds that organization's objects to this user's watchlist
 // sends back { resultSets, rowsAdded }
 app.post('/api/transaction', route(async (req, res) => {
   const userId = requireUserId(req.body.userId);
@@ -240,7 +235,7 @@ app.post('/api/transaction', route(async (req, res) => {
 
 // trigger demo - setDecayDate (the UPDATE that fires the trigger)
 // also runs triggerEffect before and after, so the page can show what changed.
-// sends back { before, after } - each is one row, or null if triggerEffect isn't written
+// sends back { before, after } - each is one row, or null if triggerEffect found no row
 app.put('/api/objects/:jcat/decay-date', route(async (req, res) => {
   const jcat = requireText(req.params.jcat, 'JCAT', 50);
   const decayDate = requireDate(req.body.decayDate, 'Decay date');
@@ -253,9 +248,8 @@ app.put('/api/objects/:jcat/decay-date', route(async (req, res) => {
   res.json({ before, after });
 }));
 
-// one row from triggerEffect for this object, or null if that slot is still empty
+// one row from triggerEffect for this object, or null if it returned no row
 async function objectSnapshot(jcat) {
-  if (!isWritten(queries.triggerEffect)) return null;
   const [rows = []] = await runMulti('triggerEffect', { jcat });
   return rows[0] ?? null;
 }
@@ -277,6 +271,4 @@ app.listen(PORT, async () => {
     console.log(`Could NOT connect to MySQL: ${err.message}`);
     console.log('Check app/.env and that your IP is allowed in GCP (see SETUP.md).');
   }
-  const todo = Object.keys(queries).filter((name) => !isWritten(queries[name]));
-  if (todo.length) console.log(`Still empty in queries.js: ${todo.join(', ')}`);
 });

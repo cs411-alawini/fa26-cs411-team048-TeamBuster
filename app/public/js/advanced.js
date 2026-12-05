@@ -1,9 +1,9 @@
 // advanced.js - Advanced tab (one section per Stage 4 feature)
 //   1. stored procedure  - callStatsProcedure  (GET /api/stats)
-//   2. transaction       - runTransaction      (POST /api/transaction, sends orgCode)
+//   2. transaction       - runTransaction      (POST /api/transaction)
 //   3. trigger           - setDecayDate + triggerEffect (PUT /api/objects/:jcat/decay-date)
 //   4. constraints       - reuses the watchlist routes with bad input on purpose
-// the SQL for all of these is written by the team (app/queries.js, doc/advanced_programs.sql)
+// the SQL for all of these is in app/queries.js and doc/advanced_programs.sql
 
 // ---------- 1. stored procedure: organization debris report ----------
 
@@ -12,31 +12,38 @@ const statsOrg = document.getElementById('stats-org');
 const statsMessage = document.getElementById('stats-message');
 const statsResults = document.getElementById('stats-results');
 
-// headings for the procedure's result sets, in order (matches the plan)
-const PROCEDURE_CAPTIONS = [
-  'Query A: objects by type and status',
-  'Query B: debris share vs. the average organization',
-];
+// the column the procedure returns its IF/ELSE label in
+const LABEL_COLUMN = 'debrisstatus';
 
 async function runOrgReport(orgCode) {
   statsResults.replaceChildren();
-  showMessage(statsMessage, `Running the procedure for ${orgCode}…`);
+  showMessage(statsMessage, `Running the report for ${orgCode}…`);
   try {
     const resultSets = await api(`/api/stats?orgCode=${encodeURIComponent(orgCode)}`);
-    renderResultSets(statsResults, resultSets, PROCEDURE_CAPTIONS);
 
-    // the IF/ELSE label gets shown big at the top, if a column called "Label" exists
-    const label = findColumnValue(resultSets, 'label');
+    // the label (e.g. "Heavy debris producer") is shown as a big badge.
+    // a result set that holds nothing but the label isn't drawn again as a table
+    const label = findColumnValue(resultSets, LABEL_COLUMN);
+    const tables = resultSets.filter((rows) => !isOnlyColumn(rows, LABEL_COLUMN));
+    renderResultSets(statsResults, tables);
     if (label !== null) {
       const badge = document.createElement('p');
       badge.className = 'badge';
       badge.textContent = `${orgCode}: ${label}`;
       statsResults.prepend(badge);
     }
-    showMessage(statsMessage, 'Procedure finished.', 'ok');
+    showMessage(statsMessage, 'Report finished.', 'ok');
   } catch (err) {
     showMessage(statsMessage, err.message, 'error');
   }
+}
+
+// true if every row has just the one column (name compared ignoring case)
+function isOnlyColumn(rows, columnName) {
+  return rows.length > 0 && rows.every((row) => {
+    const keys = Object.keys(row);
+    return keys.length === 1 && keys[0].toLowerCase() === columnName;
+  });
 }
 
 statsForm.addEventListener('submit', (e) => {
@@ -69,7 +76,7 @@ function findColumnValue(resultSets, columnName) {
   return null;
 }
 
-// ---------- 2. transaction: watch all debris from an organization ----------
+// ---------- 2. transaction: watch everything from an organization ----------
 
 const transactionForm = document.getElementById('transaction-form');
 const transactionOrg = document.getElementById('transaction-org');
@@ -94,10 +101,13 @@ transactionForm.addEventListener('submit', async (e) => {
   showMessage(transactionMessage, 'Running the transaction…');
   try {
     const data = await api('/api/transaction', 'POST', { userId: user.UserID, orgCode });
-    renderResultSets(transactionResults, data.resultSets, ['Query B: your watchlist by owner and status']);
+    renderResultSets(transactionResults, data.resultSets, ['Your watchlist after the commit']);
+    const added = data.rowsAdded;
     showMessage(
       transactionMessage,
-      `Committed. Added ${data.rowsAdded} object(s) from organization ${orgCode} to your watchlist.`,
+      added === 0
+        ? `Committed. Nothing new to add: you already watch everything owned by ${orgCode} (or it owns no objects).`
+        : `Committed. Added ${added.toLocaleString()} object${added === 1 ? '' : 's'} owned by ${orgCode} to your watchlist.`,
       'ok',
     );
     refreshTriggerOptions(); // the trigger box lists watchlist objects
@@ -156,11 +166,16 @@ triggerForm.addEventListener('submit', async (e) => {
   showMessage(triggerMessage, 'Running the UPDATE…');
   try {
     const { before, after } = await api(`/api/objects/${encodeURIComponent(jcat)}/decay-date`, 'PUT', { decayDate });
+    // the snapshot only finds objects that are on at least one watchlist, so once the
+    // trigger has removed the object from every watchlist, "after" comes back empty
     if (before && after) {
       triggerResults.append(buildBeforeAfter(before, after));
-      showMessage(triggerMessage, 'Updated. Highlighted values were changed by the trigger (or the UPDATE).', 'ok');
+      showMessage(triggerMessage, 'Updated. Highlighted values were changed by the UPDATE and the trigger.', 'ok');
+    } else if (before) {
+      triggerResults.append(buildBeforeAfter(before, null));
+      showMessage(triggerMessage, 'Updated. The trigger marked the object decayed and removed it from every watchlist. Open My Watchlist to see it gone.', 'ok');
     } else {
-      showMessage(triggerMessage, 'Updated. Open My Watchlist to check the object is gone.', 'ok');
+      showMessage(triggerMessage, 'Updated. This object was not on any watchlist, so the trigger had nothing to remove.', 'ok');
     }
     refreshTriggerOptions();
   } catch (err) {
@@ -168,9 +183,10 @@ triggerForm.addEventListener('submit', async (e) => {
   }
 });
 
-// a small table with a Before row and an After row; changed cells get highlighted
+// a small table with a Before row and an After row; changed cells get highlighted.
+// after = null means the object is no longer on any watchlist: that row says so
 function buildBeforeAfter(before, after) {
-  const columns = [...new Set([...Object.keys(before), ...Object.keys(after)])];
+  const columns = [...new Set([...Object.keys(before), ...Object.keys(after ?? {})])];
   const table = document.createElement('table');
 
   const headRow = document.createElement('tr');
@@ -182,7 +198,8 @@ function buildBeforeAfter(before, after) {
   table.createTHead().append(headRow);
 
   const tbody = table.createTBody();
-  for (const [label, row] of [['Before', before], ['After', after]]) {
+  const rows = after ? [['Before', before], ['After', after]] : [['Before', before]];
+  for (const [label, row] of rows) {
     const tr = document.createElement('tr');
     const th = document.createElement('th');
     th.textContent = label;
@@ -194,6 +211,17 @@ function buildBeforeAfter(before, after) {
     }
     tbody.append(tr);
   }
+  if (!after) {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.textContent = 'After';
+    const td = document.createElement('td');
+    td.colSpan = columns.length;
+    td.className = 'changed';
+    td.textContent = 'Removed from every watchlist by the trigger';
+    tr.append(th, td);
+    tbody.append(tr);
+  }
 
   const wrap = document.createElement('div');
   wrap.className = 'table-wrap';
@@ -202,8 +230,7 @@ function buildBeforeAfter(before, after) {
 }
 
 // ---------- 4. constraints: send bad input on purpose ----------
-// To demo a new constraint, add a button with data-constraint="name" in index.html
-// and a matching entry in CONSTRAINT_TESTS below.
+// each button has data-constraint="name" in index.html, matching an entry in CONSTRAINT_TESTS
 
 const constraintMessage = document.getElementById('constraint-message');
 
@@ -243,7 +270,7 @@ async function expectRejected(request, what) {
       showMessage(constraintMessage, `${what} was refused by MySQL, as expected: ${err.message}`, 'ok');
       return false;
     }
-    throw err; // some other problem (not signed in, query not written, server error)
+    throw err; // some other problem (not signed in, server error)
   }
   showMessage(constraintMessage, `${what} was accepted. No constraint stopped it.`, 'error');
   return true;

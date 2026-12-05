@@ -32,7 +32,7 @@ async function search(keyword) {
 
       searchBody.append(tr);
     }
-    showMessage(searchMessage, `${rows.length} result(s) for "${keyword}"`);
+    showMessage(searchMessage, `${rows.length} result${rows.length === 1 ? '' : 's'} for "${keyword}". Click an owner code for that organization's debris report.`);
     searchTable.hidden = false;
   } catch (err) {
     showMessage(searchMessage, err.message, 'error');
@@ -70,7 +70,7 @@ async function addToWatchlist(row, btn) {
     showMessage(searchMessage, `Added "${row.Name}" to your watchlist.`, 'ok');
   } catch (err) {
     btn.disabled = false;
-    showMessage(searchMessage, err.message, 'error');
+    showMessage(searchMessage, watchlistAddError(err, row.Name), 'error');
   }
 }
 

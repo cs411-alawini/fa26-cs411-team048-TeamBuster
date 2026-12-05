@@ -41,15 +41,25 @@ header {
   align-items: center;
 }
 header h1 { margin: 0; font-size: 1.7rem; }
-.header-right { font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+header .subtitle { margin: 2px 0 0; font-size: 0.85rem; color: #c9d4e3; }
+.header-right { font-size: 0.85rem; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
 
-/* the "signed in" and "DB connected" text in the header */
+/* the "signed in" button and "Database connected" text in the header */
 .status { color: #d6deea; }
 .status-ok { color: #b9e6c4; }
 .status-bad { color: #ffb3b3; }
-#user-badge { cursor: pointer; text-decoration: underline; }
+.status-ok::before, .status-bad::before { content: "● "; }
+#user-badge {
+  font-size: inherit;
+  padding: 3px 10px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+}
+#user-badge:hover { background: rgba(255, 255, 255, 0.22); }
 
-/* menu bar (the tab buttons look like links) */
+/* menu bar */
 .tabs {
   background: var(--light);
   border-bottom: 1px solid var(--line);
@@ -60,15 +70,14 @@ header h1 { margin: 0; font-size: 1.7rem; }
 .tabs .tab-button {
   background: none;
   border: none;
-  border-right: 1px solid var(--line);
+  border-bottom: 3px solid transparent;
   border-radius: 0;
-  color: var(--blue);
+  color: var(--navy);
   font-size: 0.95rem;
-  padding: 10px 16px;
-  text-decoration: underline;
+  padding: 10px 16px 7px;
 }
 .tabs .tab-button:hover { background: #e4e4e4; }
-.tabs .tab-button.active { background: #fff; color: var(--text); font-weight: bold; text-decoration: none; }
+.tabs .tab-button.active { background: #fff; color: var(--text); font-weight: bold; border-bottom-color: var(--blue); }
 
 /* page content */
 main {
@@ -85,8 +94,10 @@ main {
 /* boxes on the Advanced and Account tabs */
 .panel {
   border: 1px solid var(--line);
+  border-radius: 4px;
   margin-bottom: 20px;
   padding: 12px;
+  overflow: hidden; /* keeps the header's background inside the rounded corners */
 }
 .panel > h3 {
   margin: -12px -12px 12px;
@@ -199,7 +210,11 @@ td.actions { white-space: nowrap; }
 td.actions button + button { margin-left: 4px; }
 .note-input { width: 100%; min-width: 140px; }
 
-/* footer + SQL checklist */
+/* My Watchlist page buttons */
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+.pager-label { margin: 0 6px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+/* footer */
 footer {
   border-top: 1px solid var(--line);
   background: var(--light);
@@ -208,11 +223,7 @@ footer {
   text-align: center;
   padding: 12px;
 }
-#checklist { max-width: 420px; margin: 0 auto 6px; text-align: left; }
-#checklist summary { cursor: pointer; text-align: center; }
-#checklist ul { list-style: none; padding: 0; columns: 2; }
-#checklist li { font-family: Consolas, "Courier New", monospace; }
-#checklist li.done { color: var(--green); }
+footer p { margin: 2px 0; }
 
 /* ---------- 3D Globe tab (js/globe.js) ---------- */
 .globe-layout { display: grid; grid-template-columns: 1fr 250px; gap: 16px; align-items: start; }
@@ -279,5 +290,4 @@ footer {
   .tabs .tab-button { padding: 10px 12px; }
   main { padding: 16px; }
   .two-columns { grid-template-columns: 1fr; }
-  #checklist ul { columns: 1; }
 }
