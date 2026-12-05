@@ -165,6 +165,18 @@ button.link {
 button.link:hover { background: none; color: var(--navy); }
 
 /* Advanced tab: what the SQL does + the steps to follow in the demo */
+.scenario { margin: 0 0 8px; font-size: 0.92rem; }
+.admin-tag {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #7a4b00;
+  background: #fff3c4;
+  border: 1px solid #e0c060;
+  border-radius: 3px;
+}
 .explain { margin: 0 0 8px; padding-left: 20px; font-size: 0.92rem; }
 .demo-steps {
   margin: 0 0 4px;

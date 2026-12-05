@@ -128,7 +128,7 @@ module.exports = {
     COMMIT;
   `,
 
-  // ----- TRIGGER: "Decay trigger" (PUT /api/objects/:jcat/decay-date) -----
+  // ----- TRIGGER: "Catalog update: record a re-entry" (PUT /api/objects/:jcat/decay-date) -----
   // DecayTrigger (doc/advanced_programs.sql) runs before an update on SpaceObject.
   // If the decay date goes from empty to filled in, it sets the status to
   // DECAYED and deletes that object from every watchlist.

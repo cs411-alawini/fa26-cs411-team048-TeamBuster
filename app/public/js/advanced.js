@@ -116,7 +116,10 @@ transactionForm.addEventListener('submit', async (e) => {
   }
 });
 
-// ---------- 3. trigger: set a decay date and show before/after ----------
+// ---------- 3. trigger: record a re-entry and show before/after ----------
+// shown as a catalog update: recording a re-entry = setting the object's decay
+// date (setDecayDate). the trigger then marks it decayed and removes it from
+// every watchlist
 
 const triggerForm = document.getElementById('trigger-form');
 const triggerJcat = document.getElementById('trigger-jcat');
@@ -156,26 +159,26 @@ triggerForm.addEventListener('submit', async (e) => {
   const jcat = triggerJcat.value.trim();
   const decayDate = triggerDate.value;
   if (!jcat || !decayDate) {
-    showMessage(triggerMessage, 'Pick an object and a date first.', 'error');
+    showMessage(triggerMessage, 'Pick the object and its re-entry date first.', 'error');
     return;
   }
   // this really changes the object in the database, so double-check
-  if (!confirm(`Set the decay date of ${jcat} to ${decayDate}?\nThis changes the real SpaceObject row.`)) return;
+  if (!confirm(`Record that ${jcat} re-entered on ${decayDate}?\nThis changes the real SpaceObject row and removes it from every watchlist.`)) return;
 
   triggerResults.replaceChildren();
-  showMessage(triggerMessage, 'Running the UPDATE…');
+  showMessage(triggerMessage, 'Recording the re-entry…');
   try {
     const { before, after } = await api(`/api/objects/${encodeURIComponent(jcat)}/decay-date`, 'PUT', { decayDate });
     // the snapshot only finds objects that are on at least one watchlist, so once the
     // trigger has removed the object from every watchlist, "after" comes back empty
     if (before && after) {
       triggerResults.append(buildBeforeAfter(before, after));
-      showMessage(triggerMessage, 'Updated. Highlighted values were changed by the UPDATE and the trigger.', 'ok');
+      showMessage(triggerMessage, 'Re-entry recorded. Highlighted values were changed by the UPDATE and the trigger.', 'ok');
     } else if (before) {
       triggerResults.append(buildBeforeAfter(before, null));
-      showMessage(triggerMessage, 'Updated. The trigger marked the object decayed and removed it from every watchlist. Open My Watchlist to see it gone.', 'ok');
+      showMessage(triggerMessage, 'Re-entry recorded. The trigger marked the object decayed and removed it from every watchlist. Open My Watchlist to see it gone.', 'ok');
     } else {
-      showMessage(triggerMessage, 'Updated. This object was not on any watchlist, so the trigger had nothing to remove.', 'ok');
+      showMessage(triggerMessage, 'Re-entry recorded. This object was not on any watchlist, so the trigger had nothing to remove.', 'ok');
     }
     refreshTriggerOptions();
   } catch (err) {

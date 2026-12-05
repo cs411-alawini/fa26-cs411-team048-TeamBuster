@@ -101,9 +101,11 @@ CREATE TABLE Watchlist (
 
 
 -- Trigger: DecayTrigger
--- Fired by the "Set decay date" button on the Advanced tab (setDecayDate in queries.js).
+-- Fired when the catalog records that an object has re-entered the atmosphere
+-- (its decay date gets filled in). On the Advanced tab, the "Record re-entry"
+-- button stands in for that catalog update (setDecayDate in queries.js).
 --
--- Event:     before an update on SpaceObject.
+-- Event:    before an update on SpaceObject.
 -- Condition: the decay date goes from empty to filled in.
 -- Actions:   sets the object's status to DECAYED, and deletes the object
 --            from every user's watchlist.

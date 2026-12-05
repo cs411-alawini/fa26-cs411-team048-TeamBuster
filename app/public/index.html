@@ -228,24 +228,38 @@
         <div id="transaction-results"></div>
       </div>
 
-      <!-- 3. trigger -->
+      <!-- 3. trigger
+           framed as a catalog maintainer's action: when new catalog data says an object
+           has re-entered, its decay date gets recorded and the trigger cleans up after it -->
       <div class="panel" id="panel-trigger">
-        <h3>3. Decay trigger <span class="tag">trigger</span></h3>
+        <h3>3. Catalog update: record a re-entry <span class="tag">trigger</span></h3>
+        <p class="scenario">
+          Objects fall out of orbit all the time; old satellites and rocket bodies re-enter
+          the atmosphere almost every day. When a catalog update records that an object has
+          come down, its decay date goes from empty to a date. The trigger reacts to that on
+          its own: it marks the object decayed and takes it off everyone's watchlist, so
+          nobody keeps tracking something that is no longer in space.
+        </p>
         <ul class="explain">
           <li><b>Event:</b> before an update on SpaceObject.</li>
           <li><b>Condition:</b> IF the decay date went from empty to filled in.</li>
           <li><b>Actions:</b> set the status to "Decayed", and delete that object from every watchlist.</li>
         </ul>
+        <p class="hint">
+          <span class="admin-tag">Admin</span>
+          In a live system this update comes from the catalog's data feed, not from users.
+          This form stands in for that feed.
+        </p>
         <ol class="demo-steps">
-          <li>Pick an object from your watchlist (it has to still be in orbit, with no decay date).</li>
-          <li>Click <b>Set decay date</b>. The page only runs the UPDATE; the trigger does the rest.</li>
+          <li>Pick an object from your watchlist that is still in orbit (no decay date yet).</li>
+          <li>Pick the re-entry date and click <b>Record re-entry</b>. The page only runs the UPDATE; the trigger does the rest.</li>
           <li>Check the result below, then open My Watchlist: the object is gone.</li>
         </ol>
         <form id="trigger-form" class="row-form" autocomplete="off">
-          <input id="trigger-jcat" list="trigger-jcat-options" placeholder="JCAT (pick from your watchlist)" />
+          <input id="trigger-jcat" list="trigger-jcat-options" placeholder="Object that re-entered (JCAT, pick from your watchlist)" aria-label="Object that re-entered" />
           <datalist id="trigger-jcat-options"></datalist>
-          <input id="trigger-date" type="date" />
-          <button type="submit">Set decay date</button>
+          <input id="trigger-date" type="date" title="Re-entry date" aria-label="Re-entry date" />
+          <button type="submit">Record re-entry</button>
         </form>
         <p id="trigger-message" class="message"></p>
         <div id="trigger-results"></div>
